@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - '**'
+
 env:
   DOTNET_VERSION: "8.x"
 
@@ -12,18 +13,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: 'actions/checkout@v2'
+      - uses: actions/checkout@v2
 
       - name: Setup do .Net
-        uses: 'actions/setup-dotnet@v2'
+        uses: actions/setup-dotnet@v2
         with:
-          dotnet-version : ${{env.DOTNET_VERSION}}
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restaurar o .NET
         run: dotnet restore
 
-      - name: Buildar o .NEt
+      - name: Buildar o .NET
         run: dotnet build
 
-      - name: Rodar os Testes unitarios
-        run: dotnet test
+      - name: Testes com Cobertura
+        run: dotnet test --collect:"XPlat Code Coverage"
+
+      - name: Upload Coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: '**/coverage.cobertura.xml'
